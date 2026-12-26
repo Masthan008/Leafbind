@@ -127,6 +127,19 @@ impl Ocr {
         Ok(Ocr { engine })
     }
 
+    /// Load detection and recognition models directly from in-memory bytes (used on WebAssembly).
+    pub fn load_bytes(detection: &[u8], recognition: &[u8]) -> Result<Ocr, OcrError> {
+        let load = |name: &str, bytes: &[u8]| rten::Model::load(bytes).map_err(|e| OcrError::Load(name.into(), e.to_string()));
+        let params = ocrs::OcrEngineParams {
+            detection_model: Some(load(DETECTION_MODEL, detection)?),
+            recognition_model: Some(load(RECOGNITION_MODEL, recognition)?),
+            alphabet: Some(ALPHABET.into()),
+            ..Default::default()
+        };
+        let engine = ocrs::OcrEngine::new(params).map_err(|e| OcrError::Load("ocr engine".into(), e.to_string()))?;
+        Ok(Ocr { engine })
+    }
+
     /// Load the models found by [`Models::find`].
     pub fn find() -> Result<Ocr, OcrError> {
         Self::load(&Models::find().ok_or(OcrError::NoModels)?)

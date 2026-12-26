@@ -1,0 +1,71 @@
+# Web (PWA + WebAssembly) build check.
+# Builds apps/leafbind-web (Rust -> WASM via wasm-pack) and apps/leafbind-web-ui (Vite + React PWA)
+# on Linux runners with no local Rust required. No releases or deployments are triggered while the
+# release hold is active.
+name: Web Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/leafbind-web/**'
+      - 'apps/leafbind-web-ui/**'
+      - 'crates/ocr/**'
+      - '.github/workflows/web-build.yml'
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  web:
+    name: WASM + PWA
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust & wasm32 target
+        run: |
+          rustup toolchain install $(sed -n -E 's/^channel = "(.*)"/\1/p' rust-toolchain.toml) --profile minimal --target wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: leafbind-web-wasm
+
+      - name: Install wasm-pack
+        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+
+      - name: Enable leafbind-web in CI workspace checkout
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Cargo.toml")
+          s = p.read_text(encoding="utf-8")
+          s = s.replace('"apps/pdfcraft-android/bindgen"]', '"apps/pdfcraft-android/bindgen", "apps/leafbind-web"]')
+          s = s.replace('exclude = ["vendor", "apps/leafbind-web"]', 'exclude = ["vendor"]')
+          p.write_text(s, encoding="utf-8")
+          PY
+
+      - name: Build WASM bridge
+        run: |
+          wasm-pack build apps/leafbind-web --target web --release --out-dir ../leafbind-web-ui/public/wasm
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build Leafbind Web PWA
+        working-directory: apps/leafbind-web-ui
+        run: |
+          npm ci || npm install
+          npm run build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: leafbind-web-dist
+          path: apps/leafbind-web-ui/dist
+          if-no-files-found: error
