@@ -21,5 +21,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PdfCraft"
+rootProject.name = "Leafbind"
 include(":app")

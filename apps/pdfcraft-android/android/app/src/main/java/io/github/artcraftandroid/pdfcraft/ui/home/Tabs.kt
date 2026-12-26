@@ -428,8 +428,8 @@ private fun Preferences(vm: AppViewModel) {
     }
 }
 
-/** PdfCraft for Android's own repository: its help, its issues and its source. */
-private const val APP_REPO = "https://github.com/artcraft-android/pdfcraft-android"
+/** Leafbind's own repository: its help, its issues and its source. */
+private const val APP_REPO = "https://github.com/Masthan008/Leafbind"
 
 @Composable
 private fun Section(title: String) {
