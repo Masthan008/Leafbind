@@ -296,20 +296,21 @@ pub fn digital_id_info(bytes: &[u8], password: &str) -> Result<String, JsValue> 
 #[wasm_bindgen]
 pub fn detect_scan_corners(bytes: &[u8]) -> Option<Vec<f64>> {
     let quad = find_document_in_photo(bytes)?;
-    Some(quad.iter().flat_map(|p| [p.x, p.y]).collect())
+    Some(quad.iter().flat_map(|p| [p[0], p[1]]).collect())
 }
 
-/// Apply scan look filter (`original`, `auto`, `color`, `gray`, `bw`) to an RGB buffer for live preview.
+/// Apply scan look filter (`original`, `colour`/`color`, `greyscale`/`gray`, `bw`) to an RGB buffer for live preview.
 #[wasm_bindgen]
 pub fn preview_scan_look(rgb: &[u8], width: u32, height: u32, look: &str, level: u8) -> Result<Vec<u8>, JsValue> {
-    let chosen = Look::from_name(look).unwrap_or(Look::Color);
+    let normalized = match look {
+        "color" | "auto" => "colour",
+        "gray" => "greyscale",
+        other => other,
+    };
+    let chosen = Look::from_name(normalized).unwrap_or(Look::Colour);
     match apply_clean(rgb, width, height, chosen, level) {
         Some(CleanPixels::Rgb(data)) => Ok(data),
-        Some(CleanPixels::Gray(data)) => Ok(data.into_iter().flat_map(|g| [g, g, g]).collect()),
-        Some(CleanPixels::Mono(data)) => Ok(data.into_iter().flat_map(|b| {
-            let v = if b != 0 { 255 } else { 0 };
-            [v, v, v]
-        }).collect()),
+        Some(CleanPixels::Grey(data)) => Ok(data.into_iter().flat_map(|g| [g, g, g]).collect()),
         None => Err(js_err("could not process scan preview")),
     }
 }
@@ -320,14 +321,16 @@ pub fn warp_scan_frame(rgba: &[u8], width: u32, height: u32, corners: &[f64]) ->
     if corners.len() != 8 {
         return Err(js_err("expected 8 corner coordinates"));
     }
+    let (wf, hf) = (width as f64, height as f64);
     let quad = [
-        pdfcraft_geom::perspective::Point { x: corners[0], y: corners[1] },
-        pdfcraft_geom::perspective::Point { x: corners[2], y: corners[3] },
-        pdfcraft_geom::perspective::Point { x: corners[4], y: corners[5] },
-        pdfcraft_geom::perspective::Point { x: corners[6], y: corners[7] },
+        [corners[0] * wf, corners[1] * hf],
+        [corners[2] * wf, corners[3] * hf],
+        [corners[4] * wf, corners[5] * hf],
+        [corners[6] * wf, corners[7] * hf],
     ];
     let w = warp(rgba, width, height, quad).map_err(js_err)?;
-    Ok(WebRenderedImage { width: w.width, height: w.height, rgba: w.rgba })
+    let rgba = w.rgb.chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect();
+    Ok(WebRenderedImage { width: w.width, height: w.height, rgba })
 }
 
 #[wasm_bindgen]
@@ -687,10 +690,10 @@ impl LeafbindWebSession {
     pub fn run_ocr_page(&mut self, doc: u64, page: u32, dpi: f32) -> Result<u32, JsValue> {
         let ocr = self.ocr.clone().ok_or_else(|| js_err("OCR models are not loaded yet"))?;
         let settings = OcrSettings { dpi: dpi.clamp(72.0, 600.0), language: "en".into(), skip_text_pages: false, native_text_only: false };
-        let job = self.session.ocr_job(DocId(doc), vec![page as usize], settings).map_err(|e| js_err(e.to_string()))?;
+        let job = self.session.ocr_job(DocId(doc), &[page as usize], settings).ok_or_else(|| js_err(format!("no open document with id {doc}")))?;
         let results = job.run(&ocr, |_, _| true);
         let words: usize = results.iter().map(|r| r.words.len()).sum();
-        self.session.apply_ocr(DocId(doc), results).map_err(|e| js_err(e.to_string()))?;
+        self.session.apply_ocr(DocId(doc), &results).map_err(|e| js_err(e.to_string()))?;
         Ok(u32::try_from(words).unwrap_or(u32::MAX))
     }
 

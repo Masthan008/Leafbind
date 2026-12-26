@@ -129,7 +129,7 @@ impl Ocr {
 
     /// Load detection and recognition models directly from in-memory bytes (used on WebAssembly).
     pub fn load_bytes(detection: &[u8], recognition: &[u8]) -> Result<Ocr, OcrError> {
-        let load = |name: &str, bytes: &[u8]| rten::Model::load(bytes).map_err(|e| OcrError::Load(name.into(), e.to_string()));
+        let load = |name: &str, bytes: &[u8]| rten::Model::load(bytes.to_vec()).map_err(|e| OcrError::Load(name.into(), e.to_string()));
         let params = ocrs::OcrEngineParams {
             detection_model: Some(load(DETECTION_MODEL, detection)?),
             recognition_model: Some(load(RECOGNITION_MODEL, recognition)?),
