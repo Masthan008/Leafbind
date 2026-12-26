@@ -1,288 +1,268 @@
-<p align="center">
-  <img src="assets/app-icon/pdfcraft-1024.png" alt="PdfCraft's app icon" width="128">
+<div align="center">
+
+<img src="assets/app-icon/leafbind/leafbind-rounded-512.png" alt="Leafbind app icon" width="116" />
+
+# Leafbind
+
+**A fast, private, local-first PDF reader, annotator, signer, and editor for Android.**
+
+Built with a **Kotlin / Jetpack Compose** UI powered by the open-source [**PdfCraft**](https://github.com/storytold/pdfcraft) Rust engine.  
+*No accounts. No cloud uploads. Everything stays on your device.*
+
+<p>
+  <a href="https://github.com/Masthan008/Leafbind/releases">
+    <img src="https://img.shields.io/badge/Releases-GitHub-0265DC?style=for-the-badge&logo=github&logoColor=white" alt="Get it on GitHub" />
+  </a>
 </p>
 
-<h1 align="center">Leafbind</h1>
-
-<p align="center">
-  <b>An Android native open-source PDF reader and editor written in Rust, built on the <a href="https://github.com/storytold/pdfcraft">PdfCraft</a> engine, with a Kotlin/Jetpack Compose UI.</b><br>
-  Many credits to the original maintainers, <a href="https://github.com/storytold">storytold</a>.
+<p>
+  <img alt="Engine: Rust" src="https://img.shields.io/badge/engine-Rust-0F172A?style=flat-square&logo=rust&logoColor=white" />
+  <img alt="UI: Kotlin and Jetpack Compose" src="https://img.shields.io/badge/UI-Kotlin%20%C2%B7%20Compose-0265DC?style=flat-square&logo=kotlin&logoColor=white" />
+  <img alt="Min SDK: Android 10 (API 29)" src="https://img.shields.io/badge/min-Android%2010%20(API%2029)-1E40AF?style=flat-square" />
+  <img alt="Target SDK: Android 16 (API 36)" src="https://img.shields.io/badge/target-Android%2016%20(API%2036)-1E40AF?style=flat-square" />
+  <img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-0F766E?style=flat-square" />
+  <img alt="Status: Beta" src="https://img.shields.io/badge/status-beta-60A5FA?style=flat-square&labelColor=0F172A" />
 </p>
 
-<p align="center">
-  <a href="https://github.com/Masthan008/Leafbind/releases"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="60"></a>
-  <br><sub>Each release has two APKs: the plain one for most phones, the <code>-armeabi-v7a</code> one for 32-bit ARM phones.</sub>
-</p>
-
-<p align="center">
-  <img alt="Rust engine" src="https://img.shields.io/badge/engine-Rust-lightblue?style=flat&logo=rust&logoColor=white">
-  <img alt="Kotlin and Jetpack Compose" src="https://img.shields.io/badge/UI-Kotlin%20%C2%B7%20Jetpack%20Compose-blue?style=flat">
-  <img alt="Minimum: Android 10 (API 29)" src="https://img.shields.io/badge/min-Android%2010%20%28API%2029%29-blue?style=flat">
-  <img alt="Target: Android 16 (API 36)" src="https://img.shields.io/badge/target-Android%2016%20%28API%2036%29-blue?style=flat">
-  <img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat">
-  <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-lightblue?style=flat">
-</p>
-
-<p align="center">
-  <a href="#reading">Reading</a> ·
-  <a href="#navigate-long-documents">Navigate</a> ·
-  <a href="#comments">Comments</a> ·
-  <a href="#forms--fill--sign">Forms &amp; Fill &amp; Sign</a> ·
-  <a href="#edit-pdf">Edit PDF</a> ·
-  <a href="#read-aloud">Read aloud</a> ·
-  <a href="#tools">Tools</a> ·
-  <a href="#home">Home</a> ·
-  <a href="#light-theme">Light theme</a> ·
+<p>
+  <a href="#highlights">Highlights</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="#planned-features">Planned features</a> ·
-  <a href="#building-instructions">Building</a>
+  <a href="#features">Features</a> ·
+  <a href="#build--releases">Build &amp; Releases</a> ·
+  <a href="#translating">Translating</a> ·
+  <a href="#credits--license">License</a>
 </p>
 
-<br>
+</div>
 
-<p align="center">
-  <img src="docs/images/viewer.png" alt="The PdfCraft Showcase open on its cover: a deep blue and orange gradient with the title Showcase and 'A tour of the page, glyph by glyph.', the page pill at 1, the top bar with back, the Read aloud switch, Find, Share and More, and the quick toolbar: Edit PDF, Comment, Highlight, Draw, Fill & Sign, Export PDF and More tools" width="250">
-  <br>
-  <sub>The PdfCraft Showcase, a 13-page specimen PDF, open on its cover.</sub>
-</p>
+---
 
-<br>
+## Highlights
 
-## Reading
+| | |
+|---|---|
+| **🔒 100% On-Device** | Zero accounts, telemetry, or cloud sync. Documents open locally and save incrementally back to the file. |
+| **📖 Comfortable Reading** | Continuous, single-page, or two-page spreads, reflowed Reading Mode, Night Mode, E-ink mode, and background Read Aloud with live word highlighting. |
+| **✍️ Annotate, Fill & Sign** | Notes, voice comments, highlights, markup, drawing with shape snapping & eraser, JS-capable forms, Fill & Sign, and `.p12`/`.pfx` digital signatures. |
+| **🛠️ Full PDF Toolkit** | Edit text & images, organize & crop pages, compress, combine, password-protect, scan with preview, run offline OCR, and export to Office/image formats. |
 
-<p align="center">
-  <img src="docs/images/scripts.png" alt="The Scripts of the World page with the bars hidden: Arabic, Hebrew, Devanagari, Thai, Greek, Cyrillic, Chinese, Korean, IPA, Armenian, Georgian and Tamil samples, vertical Japanese in the margin, mixed-direction text and colour emoji, with the Mathematics page below" width="250">
-  <br>
-  <sub>Twelve writing systems, vertical Japanese and colour emoji, with the bars hidden by a tap.</sub>
-</p>
+---
 
-<br>
+## Screenshots
 
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/reading-mode.png" alt="Reading Mode on the foreword: the heading Why a specimen? and its paragraphs reflowed in large type to the width of the screen, under the viewer's top bar" width="250"></td>
-<td align="center"><img src="docs/images/night-mode.png" alt="Night Mode: the Scripts of the World and Mathematics pages shown as light text on black" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>Reading Mode: text reflowed to the screen</sub></td>
-<td align="center"><sub>Night Mode, from View settings</sub></td>
-</tr>
+### Home & Themes
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/home.png" alt="Leafbind Home screen in dark theme with the cobalt Leafbind logo, quick tool tiles, and Recent files" width="220" /></td>
+    <td align="center"><img src="docs/images/light-home.png" alt="Leafbind Home screen in light theme" width="220" /></td>
+    <td align="center"><img src="docs/images/tools.png" alt="Leafbind Tools tab categorized into All, Read, Create, Edit, and Convert" width="220" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Home (Dark theme)</sub></td>
+    <td align="center"><sub>Home (Light theme)</sub></td>
+    <td align="center"><sub>All tools, grouped by task</sub></td>
+  </tr>
 </table>
+</div>
 
-<br>
+### Reading & Navigation
 
-## Navigate long documents
-
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/pages.png" alt="The Pages grid: two columns of page thumbnails numbered 1 to 8, the current page outlined in blue, with Edit PDF and Crop pages in the bar" width="250"></td>
-<td align="center"><img src="docs/images/bookmarks.png" alt="Bookmarks and Table of Contents over the cover: the Contents tab open on the document's outline, from Contents and Why a specimen? to Review and Markup and Interactive Form" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>Pages: every page at a glance</sub></td>
-<td align="center"><sub>The outline, and bookmarks of your own</sub></td>
-</tr>
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/viewer.png" alt="Leafbind viewer displaying the Leafbind Showcase cover" width="220" /></td>
+    <td align="center"><img src="docs/images/scripts.png" alt="Twelve writing systems, vertical Japanese, mixed-direction text, and color emoji rendered in Leafbind" width="220" /></td>
+    <td align="center"><img src="docs/images/light-viewer.png" alt="Leafbind viewer in light theme" width="220" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Viewer &amp; quick toolbar</sub></td>
+    <td align="center"><sub>World scripts, vertical CJK &amp; emoji</sub></td>
+    <td align="center"><sub>Light viewer theme</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/reading-mode.png" alt="Reflowed Reading Mode on Leafbind" width="220" /></td>
+    <td align="center"><img src="docs/images/night-mode.png" alt="Night Mode inverting page colors for dark-room reading" width="220" /></td>
+    <td align="center"><img src="docs/images/pages.png" alt="Pages thumbnail grid showing the Leafbind Showcase cover and pages" width="220" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Reading Mode (reflowed text)</sub></td>
+    <td align="center"><sub>Night Mode</sub></td>
+    <td align="center"><sub>Pages thumbnail grid</sub></td>
+  </tr>
 </table>
+</div>
 
-<br>
-
-## Comments
-
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/comment-panel.png" alt="The Review and Markup page with a sticky note selected and ringed in blue, and the comment panel below it: 3 of 17 with arrows, a thread of two comments by PdfCraft Reviewer and Layout Editor, and a Reply box" width="250"></td>
-<td align="center"><img src="docs/images/comment-list.png" alt="The full-screen comment list titled 17 comment threads, grouped by page: notes, a highlighted phrase with its comment, a threaded note with a reply and a text box, each with Reply" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>A comment's thread, ‹ 3 of 17 › and Reply</sub></td>
-<td align="center"><sub>The Comment List, by page</sub></td>
-</tr>
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/bookmarks.png" alt="Bookmarks and Table of Contents sheet over the Leafbind Showcase cover" width="220" /></td>
+    <td align="center"><img src="docs/images/read-aloud.png" alt="Read aloud highlighting words inline while reading" width="220" /></td>
+    <td align="center"><img src="docs/images/read-aloud-player.png" alt="Full Read aloud player showing leafbind-showcase" width="220" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Contents &amp; custom bookmarks</sub></td>
+    <td align="center"><sub>Read aloud with word tracking</sub></td>
+    <td align="center"><sub>Full audio player</sub></td>
+  </tr>
 </table>
+</div>
 
-<br>
+### Comments, Forms & Editing
 
-## Forms & Fill & Sign
-
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/forms.png" alt="The Interactive Form page: text fields, a date, an amount, a multiline comment, checkboxes, radio buttons, a combo box, a multi-select list, a push button and a signature field, every fillable field tinted blue" width="250"></td>
-<td align="center"><img src="docs/images/fill-sign.png" alt="Fill and Sign on the Interactive Form page: a drawn signature placed in the signature field, Done at the top left with undo and redo, and the Sign tool in the bar below" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>Every fillable field tinted blue</sub></td>
-<td align="center"><sub>Fill & Sign: a signature placed with a tap</sub></td>
-</tr>
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/comment-panel.png" alt="Comment panel showing a threaded note by Leafbind Reviewer" width="220" /></td>
+    <td align="center"><img src="docs/images/comment-list.png" alt="Full-screen comment list grouped by page" width="220" /></td>
+    <td align="center"><img src="docs/images/forms.png" alt="Interactive PDF form fields tinted blue in Leafbind" width="220" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Threaded comment panel</sub></td>
+    <td align="center"><sub>Comment list by page</sub></td>
+    <td align="center"><sub>Interactive forms &amp; JS</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/fill-sign.png" alt="Fill & Sign with a drawn signature placed in a signature field" width="220" /></td>
+    <td align="center"><img src="docs/images/edit-pdf.png" alt="Edit PDF text selection and formatting bar in Leafbind" width="220" /></td>
+    <td align="center"><img src="docs/images/more-tools.png" alt="More tools sheet with toolbar customization" width="220" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Fill &amp; Sign</sub></td>
+    <td align="center"><sub>Edit PDF text &amp; layout</sub></td>
+    <td align="center"><sub>Customizable quick toolbar</sub></td>
+  </tr>
 </table>
+</div>
 
-<br>
+<div align="center">
+<img src="docs/images/compress.png" alt="Compress PDF tool showing leafbind-showcase with High, Medium, and Low levels" width="230" />
+<br /><sub>Compress PDF — one of several tools that generate new files locally</sub>
+</div>
 
-## Edit PDF
-
-<p align="center">
-  <img src="docs/images/edit-pdf.png" alt="Edit PDF on the Review and Markup page: a paragraph selected in a blue box with round handles, a menu with Edit text, Select all and Delete above it, and the formatting bar below: bold, italic, underline, size, font, colour and alignment" width="250">
-  <br>
-  <sub>Edit PDF: tap a paragraph to edit its text, change its style, move it or rewrap it.</sub>
-</p>
-
-<br>
-
-## Read aloud
-
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/read-aloud.png" alt="Read aloud playing on the Code and Images page: the running header washed yellow with the current word stronger, the Read aloud switch turned on, and the player at the bottom with a progress bar, back 15 seconds, pause, forward 15 seconds and 1.0x" width="250"></td>
-<td align="center"><img src="docs/images/read-aloud-player.png" alt="The full Read aloud player: a picture of the page being read, the file name pdfcraft-showcase, a progress bar with 20:20 and -5:03, back 15 seconds, pause and forward 15 seconds, then Voice and 1.0x" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>Read aloud, the words marked as they're read</sub></td>
-<td align="center"><sub>The full player: time left, Voice and speed</sub></td>
-</tr>
-</table>
-
-<br>
-
-## Tools
-
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/more-tools.png" alt="The More tools sheet over the Scripts of the World page: Combine files, Compress PDF, Set password, Organize pages, Crop pages, Recognize text, Create PDF, Text, Scan and Read aloud, then Customize toolbar" width="250"></td>
-<td align="center"><img src="docs/images/compress.png" alt="Compress PDF: the file card for pdfcraft-showcase, PDF, 2.8 MB, then High, Medium and Low compression with Medium chosen, and the Compress button" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>More tools, and Customize toolbar</sub></td>
-<td align="center"><sub>Compress PDF, one of the tools that make a new file</sub></td>
-</tr>
-</table>
-
-<br>
-
-## Home
-
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/home.png" alt="Home: Welcome back, Start with a tool with Open file, Edit PDF, Read aloud, Fill & Sign, Create PDF and Organize pages, then Recent, Starred and On device with application and pdfcraft-showcase listed, the add button, and the Home, Files, Tools and Search tabs" width="250"></td>
-<td align="center"><img src="docs/images/tools.png" alt="The Tools tab: All, Read, Create, Edit and Convert, and cards for Fill & Sign, Add comment, Read aloud, Create PDF, New scan, Combine files, Organize pages, Crop pages, Edit PDF, Compress PDF, Export PDF and Set password" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>Home: the tools, Recent, Starred and On device</sub></td>
-<td align="center"><sub>The Tools tab: every tool, by what it does</sub></td>
-</tr>
-</table>
-
-<br>
-
-## Light theme
-
-<table align="center">
-<tr>
-<td align="center"><img src="docs/images/light-viewer.png" alt="The viewer in the light theme on the Scripts of the World page, with the white top bar and quick toolbar" width="250"></td>
-<td align="center"><img src="docs/images/light-home.png" alt="Home in the light theme: the tools on pale tiles, Recent with application and pdfcraft-showcase, and the tabs" width="250"></td>
-</tr>
-<tr>
-<td align="center"><sub>The viewer in the light theme</sub></td>
-<td align="center"><sub>Home in the light theme</sub></td>
-</tr>
-</table>
-
-<br>
+---
 
 ## Architecture
 
-<p align="center">
-  <img src="docs/images/architecture.png" alt="Architecture diagram: the PDF user chooses a document in the Android experience (Home library, Open document, App state, PDF viewer, Reading tools, Page navigation, Forms and signing, PDF editing, Comment tools), which calls the Rust engine through the Android engine bridge; the document runtime (PDF engine, page rendering, PDF object parser) and its PDF operations (create and extract, document editing, form handling, annotations) and extended capabilities (accessibility checks, automation tools, office export, PDF signatures)" width="700">
-  <br>
-  <sub>How the app and the engine fit together.</sub>
-</p>
+```mermaid
+flowchart TB
+    subgraph Android["Android App (Kotlin · Jetpack Compose)"]
+        UI["Home, Files, Tools &amp; Search<br/><i>HomeScreen.kt · Tabs.kt</i>"]
+        Viewer["Viewer, Pages &amp; Reading Mode<br/><i>ViewerScreen.kt · PageCanvas.kt</i>"]
+        Tools["Comments, Forms, Sign &amp; Edit<br/><i>CommentPanel.kt · FillSign.kt · Edit.kt</i>"]
+        TTS["Read Aloud Service<br/><i>ReadAloudService.kt</i>"]
+        VM["App State &amp; Storage<br/><i>AppViewModel.kt · DocumentFiles.kt</i>"]
+        Bridge["Engine Dispatcher<br/><i>Engine.kt</i>"]
+    end
 
-<br>
+    subgraph FFI["Native Bridge (apps/pdfcraft-android)"]
+        Uniffi["UniFFI 0.32.2 + JNA<br/><i>MobileSession · libpdfcraft_android.so</i>"]
+    end
 
-## Planned features
+    subgraph Engine["Rust PDF Engine (crates/ + vendor/)"]
+        Auto["Automation Tools<br/><i>pdfcraft-automation</i>"]
+        Render["Page &amp; Tile Renderer<br/><i>pdfcraft-render · hayro · vello_cpu</i>"]
+        Core["Parser, Edit, Annot, Forms, JS,<br/>Sign, OCR, Create, Export &amp; Optimize"]
+    end
 
-Leafbind is in beta.
+    UI --> VM
+    Viewer --> VM
+    Tools --> VM
+    TTS --> VM
+    VM --> Bridge
+    Bridge --> Uniffi
+    Uniffi --> Auto
+    Uniffi --> Render
+    Auto --> Core
+    Render --> Core
+```
+
+---
+
+## Features
+
+Leafbind is in **beta**.
 
 | Area | Status |
 |---|---|
-| Open PDFs from files, other apps and Recent; Starred, On device, Files and Search | ✅ |
-| Reading: continuous and single page, two pages (with or without a cover page), Reading Mode, Night Mode, E-ink mode, find, text selection, links, bookmarks and contents, attachments | ✅ |
-| Read aloud with the phone's voice, the words marked as they're read, and a full player | ✅ |
-| Comments: notes, voice comments, highlight, underline, strikethrough, drawing (snap to shape) and an eraser, text; the Comment List and threads; with a stylus, fingers scroll | ✅ |
-| Forms, and Fill & Sign: text, marks and a drawn or imported signature; form JavaScript (calculations, field checks, buttons) | ✅ |
-| Digital signatures: sign with a digital ID (a .p12 / .pfx file, or one made in the app), check a document's signatures, trust signers | ✅ |
-| Edit PDF: edit text, add text and images, move, resize and turn pictures | ✅ · cropping a picture ⬜ |
-| Organize and crop pages | ✅ |
-| Compress, combine, set password, create PDF (images, text, office documents), scan (a preview of each look, saved to the folder you choose) | ✅ |
-| Export to Word, RTF, Excel, PowerPoint, JPEG and PNG | ✅ · Word 97 ⬜ |
-| Recognize text | ✅ (the Latin alphabet without accents) |
-| A customizable quick toolbar, upright and sideways layouts, light and dark themes | ✅ |
-| A mouse and a keyboard: the wheel scrolls and zooms, a drag selects text, shortcuts; zoom buttons on DeX and Chromebooks | ✅ · a tablet layout ⬜ |
-| Extra Features in Preferences, off until you turn them on: the status bar in documents, the number of search results, two pages on phones, Document properties in the menu | ✅ |
-| Translations: all of the app's text is ready to translate ([how](#translating)) | ✅ · Spanish, German, French, Italian, Brazilian Portuguese, Arabic and Slovak ✅ · other languages ⬜ |
-| AI assistant, cloud storage, sharing for review | 🚫 Leafbind is a local app |
+| Open PDFs from files, other apps & Recent; Starred, On device, Files & Search | ✅ |
+| Continuous, single-page & two-page spreads (with optional cover), Reading Mode, Night Mode, E-ink mode | ✅ |
+| Find, text selection, links, bookmarks, table of contents & attachments | ✅ |
+| Read aloud with device TTS, live word highlighting & background media player | ✅ |
+| Notes, voice comments, highlight, underline, strikethrough, drawing (snap-to-shape + eraser), text & stylus scrolling | ✅ |
+| Forms & Fill & Sign (drawn/imported signatures, form JS calculations/checks/buttons) | ✅ |
+| Digital signatures (`.p12` / `.pfx` import or create in-app), verification & trusted signers | ✅ |
+| Edit PDF: edit text, add text/images, move, resize & rotate images | ✅ · image crop ⬜ |
+| Organize & crop pages, compress, combine, set password, create PDF, scan with crop/filter preview | ✅ |
+| Export to Word, RTF, Excel, PowerPoint, JPEG & PNG | ✅ · Word 97 ⬜ |
+| On-device OCR (`ocrs` models committed in `assets/models/`) | ✅ (Latin without accents) |
+| Customizable quick toolbar, portrait/landscape, light/dark/E-ink themes, mouse/keyboard shortcuts | ✅ · tablet layout ⬜ |
+| Extra Features in Preferences (status bar in documents, search count, two pages on phones, Document properties) | ✅ |
+| Translations (8 languages ready in `values*/strings.xml`) | ✅ `en`, `ar`, `de`, `es`, `fr`, `it`, `pt-rBR`, `sk` |
+| AI assistant, cloud storage, cloud review | 🚫 Local-only by design |
 
-<sub>✅ works today · 🚧 in progress · ⬜ not started · 🚫 not planned</sub>
+<sub>✅ works today · ⬜ planned · 🚫 not planned</sub>
 
-<br>
+---
 
-## Building Instructions
-### Cloud Build via GitHub Actions (No local Rust/NDK required)
+## Build & Releases
 
-This repository includes [`.github/workflows/release.yml`](.github/workflows/release.yml), which compiles the Rust engine and packages both APKs (`arm64-v8a` and `armeabi-v7a`) on GitHub's Linux runners:
+### Option A — Cloud Build via GitHub Actions *(recommended, no local Rust or NDK required)*
 
-1. Open **Actions → Release → Run workflow** to build debug-signed APK artifacts for testing.
-2. For signed releases, configure `PDFCRAFT_KEYSTORE_BASE64`, `PDFCRAFT_KEYSTORE_PASSWORD`, `PDFCRAFT_KEY_ALIAS`, and `PDFCRAFT_KEY_PASSWORD` in repository secrets, update `pdfcraft.version` / `pdfcraft.versionCode` in `apps/pdfcraft-android/android/gradle.properties`, and push a matching `v<version>` tag.
+This repository ships [`.github/workflows/release.yml`](.github/workflows/release.yml), which compiles the Rust engine and produces two release APKs (`arm64-v8a` for most phones and `armeabi-v7a` for 32-bit ARM devices) directly on GitHub's Linux runners:
 
-### Local Build
+1. Go to **Actions → Release → Run workflow** to trigger a dry-run build and download debug-signed APK artifacts.
+2. For signed releases, add these repository secrets under **Settings → Secrets and variables → Actions**:
+   - `PDFCRAFT_KEYSTORE_BASE64` — base64-encoded `.p12` release keystore
+   - `PDFCRAFT_KEYSTORE_PASSWORD`
+   - `PDFCRAFT_KEY_ALIAS`
+   - `PDFCRAFT_KEY_PASSWORD`
+3. Update `pdfcraft.version` and `pdfcraft.versionCode` in [`apps/pdfcraft-android/android/gradle.properties`](apps/pdfcraft-android/android/gradle.properties), commit, and push a matching `v<version>` tag (e.g., `v0.0.8-beta`). GitHub Actions builds and creates a draft release with `leafbind-<version>.apk` and `leafbind-<version>-armeabi-v7a.apk`.
 
-*One Gradle command builds the whole app: it compiles the Rust engine with [cargo-ndk](https://github.com/bbqsrc/cargo-ndk) and generates the Kotlin bindings.*
-
-* Clone this repository
-* Make sure you have at least 3 GB of free disk space
-* Recognize text's models (12 MB, CC-BY-SA-4.0) are in `assets/models/`; `apps/pdfcraft-android/fetch-models.sh` downloads them again if you need to
-* enter `apps/pdfcraft-android/android` and run `./gradlew assembleRelease`, or open that folder in Android Studio and press Run.
-
-Build time dependencies:
+### Option B — Local Build
 
 <details>
-  <summary>required tools</summary>
+<summary>Show local build requirements &amp; commands</summary>
 
-  ```
-      rustup (it installs the Rust release and Android targets rust-toolchain.toml names)
-      cargo install cargo-ndk --version 4.1.2 --locked
-      Android SDK (API 37) and NDK 29.0.14206865
-      JDK 17 or newer
-  ```
+Requirements (3+ GB free disk space):
+- `rustup` (automatically installs the toolchain and Android targets declared in [`rust-toolchain.toml`](rust-toolchain.toml))
+- `cargo install cargo-ndk --version 4.1.2 --locked`
+- Android SDK (API 37) and NDK `29.0.14206865`
+- JDK 17 or newer
+
+The OCR models (12 MB, CC-BY-SA-4.0) are already committed in `assets/models/`.
+
+```powershell
+cd apps/pdfcraft-android/android
+.\gradlew.bat assembleRelease "-Ppdfcraft.abis=arm64-v8a"
+```
+
+Or open `apps/pdfcraft-android/android` in Android Studio and press **Run**.
+
 </details>
 
-*Builds are only tested on Windows 11.*
-
-<br>
+---
 
 ## Translating
 
-All of Leafbind's text is in one file:
-[`apps/pdfcraft-android/android/app/src/main/res/values/strings.xml`](apps/pdfcraft-android/android/app/src/main/res/values/strings.xml).
-To add a language:
+All UI strings live in [`apps/pdfcraft-android/android/app/src/main/res/values/strings.xml`](apps/pdfcraft-android/android/app/src/main/res/values/strings.xml).
 
-* copy it to a `values-<language>` folder beside it: `values-es/strings.xml` for Spanish, `values-pt-rBR/strings.xml` for Brazilian Portuguese
-* translate the text between the tags; keep each `name`, the placeholders (`%1$s`, `%2$d`, which you may move) and escapes such as `\'`
-* leave out anything you haven't translated yet: it shows in English
-* open a pull request
+1. Copy it to `res/values-<language>/strings.xml` (e.g., `values-hi/strings.xml` or `values-es/strings.xml`).
+2. Translate the text between tags while keeping each `name`, placeholders (`%1$s`, `%2$d`), and escapes (`\'`).
+3. Omit untranslated entries (they automatically fall back to English) and open a pull request.
 
-The store listing is in `fastlane/metadata/android/en-US/`; a copy in a folder for your language (`es-ES`, `pt-BR`)
-translates it too. On Android 13 and newer, Leafbind's language can be set on its own under Settings ▸ Apps ▸
-Leafbind ▸ Language. A few messages from the PDF engine, such as some errors and the names in Undo, are English
-for now.
+On Android 13+, Leafbind's language can be changed independently via **Settings → Apps → Leafbind → Language**.
 
-<br>
+---
 
-## License
+## Credits & License
 
-[MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE), at your option. Leafbind is not affiliated with Adobe;
-Acrobat is a trademark of Adobe Inc.
+Licensed under [**MIT**](LICENSE-MIT) OR [**Apache-2.0**](LICENSE-APACHE), at your option.
 
-<br>
+- **PDF Engine:** Built on [**PdfCraft**](https://github.com/storytold/pdfcraft) by `storytold` and contributors (`MIT OR Apache-2.0`).
+- **UI & Assets:** [Inter](assets/fonts/OFL-Inter.txt) & [Dancing Script](assets/fonts/OFL-DancingScript.txt) (`OFL-1.1`), [Lucide](assets/icons/LICENSE-lucide.txt) icons (`ISC`), [`ocrs` models](assets/models/ATTRIBUTION.txt) (`CC-BY-SA-4.0`).
+- **Bridge & Fonts:** [UniFFI](https://github.com/mozilla/uniffi-rs) (`MPL-2.0`), [JNA](https://github.com/java-native-access/jna) (`Apache-2.0`), Foxit standard-14 substitute fonts & Adobe CMaps (`BSD-3-Clause`). See [`NOTICE`](NOTICE) and [`ATTRIBUTION.md`](ATTRIBUTION.md) for the complete list.
 
-## Misc info for myself
-
-Try to use [semantic commit](https://kapeli.com/cheat_sheets/Semantic_Commits.docset/Contents/Resources/Documents/index)
-messages. Use `feat:` / `fix:` / `chore:` / `docs:` / etc.
+*Leafbind is not affiliated with or endorsed by Adobe. Acrobat is a trademark of Adobe Inc.*

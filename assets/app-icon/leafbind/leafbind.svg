@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#0265DC"/>
+  <!-- Left binding spine -->
+  <path d="M280,204 H320 V768 H280 A24,24 0 0 1 256,744 V228 A24,24 0 0 1 280,204 Z" fill="#FFFFFF"/>
+  <!-- Back sheet (bottom-right peeking layer) -->
+  <path d="M738,254 H744 A24,24 0 0 1 768,278 V796 A24,24 0 0 1 744,820 H330 A24,24 0 0 1 306,796 V790 H710 A28,28 0 0 0 738,762 Z" fill="#FFFFFF"/>
+  <!-- Front sheet with folded top-right corner cutout -->
+  <path d="M342,204 H580 V294 A46,46 0 0 0 626,340 H716 V740 A28,28 0 0 1 688,768 H342 Z" fill="#FFFFFF"/>
+  <!-- Folded top-right corner flap -->
+  <path d="M602,216 A12,12 0 0 1 622.5,207.5 L712.5,297.5 A12,12 0 0 1 704,318 H626 A24,24 0 0 1 602,294 Z" fill="#FFFFFF"/>
+  <!-- Bookmark ribbon notch -->
+  <path d="M342,204 H434 V372 L388,326 L342,372 Z" fill="#60A5FA"/>
+</svg>

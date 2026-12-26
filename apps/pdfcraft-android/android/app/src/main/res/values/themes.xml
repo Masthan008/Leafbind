@@ -2,8 +2,8 @@
 <resources>
     <!-- the app's surface, so nothing flashes before the first frame -->
     <color name="window_background">#FFFFFFFF</color>
-    <!-- PdfCraft green, the app icon's field (assets/app-icon/README.md) -->
-    <color name="ic_launcher_background">#FFB70228</color>
+    <!-- Leafbind cobalt blue, matching the app icon background (assets/app-icon/leafbind/) -->
+    <color name="ic_launcher_background">#FF0265DC</color>
 
     <style name="Theme.Leafbind" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>

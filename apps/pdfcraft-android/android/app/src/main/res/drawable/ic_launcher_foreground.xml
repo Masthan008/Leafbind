@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="7.4545"
+        android:translateY="7.4545"
+        android:scaleX="0.090909"
+        android:scaleY="0.090909">
+        <!-- Left binding spine -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M280,204 H320 V768 H280 A24,24 0 0 1 256,744 V228 A24,24 0 0 1 280,204 Z" />
+        <!-- Back sheet -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M738,254 H744 A24,24 0 0 1 768,278 V796 A24,24 0 0 1 744,820 H330 A24,24 0 0 1 306,796 V790 H710 A28,28 0 0 0 738,762 Z" />
+        <!-- Front sheet -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M342,204 H580 V294 A46,46 0 0 0 626,340 H716 V740 A28,28 0 0 1 688,768 H342 Z" />
+        <!-- Folded corner flap -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M602,216 A12,12 0 0 1 622.5,207.5 L712.5,297.5 A12,12 0 0 1 704,318 H626 A24,24 0 0 1 602,294 Z" />
+        <!-- Bookmark ribbon notch -->
+        <path
+            android:fillColor="#FF60A5FA"
+            android:pathData="M342,204 H434 V372 L388,326 L342,372 Z" />
+    </group>
+</vector>

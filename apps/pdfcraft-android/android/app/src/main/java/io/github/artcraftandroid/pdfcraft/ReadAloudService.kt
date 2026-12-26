@@ -122,11 +122,11 @@ class ReadAloudService : Service() {
     companion object {
         private const val CHANNEL = "readAloud"
         private const val NOTIFICATION = 7
-        private const val ACTION_PLAY = "io.github.artcraftandroid.pdfcraft.readaloud.PLAY"
-        private const val ACTION_PAUSE = "io.github.artcraftandroid.pdfcraft.readaloud.PAUSE"
-        private const val ACTION_BACK = "io.github.artcraftandroid.pdfcraft.readaloud.BACK"
-        private const val ACTION_FORWARD = "io.github.artcraftandroid.pdfcraft.readaloud.FORWARD"
-        private const val ACTION_STOP = "io.github.artcraftandroid.pdfcraft.readaloud.STOP"
+        private const val ACTION_PLAY = "io.github.masthan008.leafbind.readaloud.PLAY"
+        private const val ACTION_PAUSE = "io.github.masthan008.leafbind.readaloud.PAUSE"
+        private const val ACTION_BACK = "io.github.masthan008.leafbind.readaloud.BACK"
+        private const val ACTION_FORWARD = "io.github.masthan008.leafbind.readaloud.FORWARD"
+        private const val ACTION_STOP = "io.github.masthan008.leafbind.readaloud.STOP"
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_PLAYING = "playing"
         private var lastTitle = ""
