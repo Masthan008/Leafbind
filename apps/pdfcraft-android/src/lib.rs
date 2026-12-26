@@ -98,6 +98,8 @@ pub struct DocumentInfo {
     /// Interactive form fields.
     pub fields: u32,
     pub has_outline: bool,
+    /// The document contains XFA form data and can be exported as XDP.
+    pub has_xfa: bool,
     /// Files attached to the document itself (not to comments).
     pub attachments: u32,
     pub signed: bool,
@@ -612,6 +614,11 @@ impl MobileSession {
             .map_err(|e| MobileError::Command(e.to_string()))
     }
 
+    /// Export detected text tables of document `doc` as CSV.
+    pub fn export_tables_csv(&self, doc: u64) -> Result<Vec<u8>, MobileError> {
+        self.lock().session().export_tables_csv(DocId(doc)).map_err(|e| MobileError::Command(e.to_string()))
+    }
+
     /// Run tool `name` with JSON arguments (`""` = none) and return its JSON result: the tools and
     /// arguments of `pdfcraft-cli run` and MCP (pages are 1-based there).
     pub fn execute(&self, name: String, args_json: String) -> Result<String, MobileError> {
@@ -921,6 +928,7 @@ fn document_info(d: &Document) -> DocumentInfo {
         redo: d.can_redo().map(str::to_string),
         fields: u32::try_from(d.form.len()).unwrap_or(u32::MAX),
         has_outline: !info.outline.is_empty(),
+        has_xfa: info.xfa.is_some(),
         // the document's own files: those on comments are reached through the comment
         attachments: u32::try_from(
             info.attachments.iter().filter(|a| matches!(a.source, pdfcraft_render::AttachmentSource::Document { .. })).count(),

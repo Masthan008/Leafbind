@@ -40,6 +40,11 @@ use as_markdown::{emphasis, paragraph};
 pub use as_rtf::rtf;
 pub use layout::{Block, Cell, Image, Page, Table};
 pub(crate) use layout::{Item, items, tables};
+
+/// Tables inferred from the text blocks of a page, in reading order.
+pub fn detected_tables(page: &Page) -> Vec<Table> {
+    layout::tables(&page.blocks).0
+}
 #[cfg(test)]
 use layout::{LOOKUP_STEPS, MAX_COLS, body_size};
 

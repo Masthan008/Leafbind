@@ -2224,11 +2224,23 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** Export [doc] as an office document, HTML, Markdown, plain text, or form data. */
     fun exportDocument(doc: OpenDocument, ext: String) = job(text(R.string.msg_busy_exporting_to, ext.uppercase())) { eng ->
-        val out = tempFile(ext)
+        val outputExt = if (ext == "tablecsv") "csv" else ext
+        val out = tempFile(outputExt)
         when (ext) {
             "txt" -> eng.tool("doc_export_text", mapOf("doc" to doc.id, "path" to out.absolutePath))
             "csv", "xml", "tsv" -> eng.tool("doc_export_data", mapOf("doc" to doc.id, "path" to out.absolutePath, "what" to "fields"))
             "xfdf", "fdf" -> eng.tool("doc_export_data", mapOf("doc" to doc.id, "path" to out.absolutePath, "what" to "all"))
+            "xdp" -> eng.tool("doc_export_data", mapOf("doc" to doc.id, "path" to out.absolutePath, "what" to "fields"))
+            "tablecsv" -> {
+                val bytes = withContext(eng.commands) { eng.session.exportTablesCsv(doc.id) }
+                if (bytes.isEmpty()) {
+                    out.delete()
+                    toolScreen = null
+                    tell(text(R.string.msg_no_tables_found))
+                    return@job
+                }
+                withContext(Dispatchers.IO) { out.writeBytes(bytes) }
+            }
             else -> eng.tool("doc_export_office", mapOf("doc" to doc.id, "path" to out.absolutePath))
         }
         toolScreen = null
@@ -2243,11 +2255,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             "csv" -> "text/csv"
             "xml" -> "application/xml"
             "tsv" -> "text/tab-separated-values"
+            "tablecsv" -> "text/csv"
+            "xdp" -> "application/vnd.adobe.xdp+xml"
             "xfdf" -> "application/vnd.adobe.xfdf"
             "fdf" -> "application/vnd.fdf"
             else -> "text/html"
         }
-        deliver(out, "${doc.title}.$ext", mime)
+        deliver(out, "${doc.title}.$outputExt", mime)
     }
 
     /** Every page of [doc] as an image (200 dpi) in Pictures/PdfCraft. */

@@ -344,11 +344,12 @@ fun ExportScreen(vm: AppViewModel, doc: OpenDocument) {
     } else {
         listOf(
             stringResource(R.string.tools_format_csv) to "csv",
+            stringResource(R.string.tools_format_tables_csv) to "tablecsv",
             stringResource(R.string.tools_format_xfdf) to "xfdf",
             stringResource(R.string.tools_format_fdf) to "fdf",
             stringResource(R.string.tools_format_xml) to "xml",
             stringResource(R.string.tools_format_tsv) to "tsv",
-        )
+        ) + if (doc.info.hasXfa) listOf(stringResource(R.string.tools_format_xdp) to "xdp") else emptyList()
     }
     ToolPage(stringResource(R.string.common_tool_export), { vm.toolScreen = null }, stringResource(R.string.tools_export_action), true, {
         val ext = formats[format].second
@@ -379,8 +380,17 @@ fun ExportScreen(vm: AppViewModel, doc: OpenDocument) {
         if (tab == 1) {
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.tools_image_resolution), color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 2.dp))
+            ToolChoice(dpi == 100, stringResource(R.string.tools_image_dpi_100), null) { dpi = 100 }
             ToolChoice(dpi == 200, stringResource(R.string.tools_image_dpi_200), null) { dpi = 200 }
             ToolChoice(dpi == 300, stringResource(R.string.tools_image_dpi_300), null) { dpi = 300 }
+            ToolChoice(dpi == 600, stringResource(R.string.tools_image_dpi_600), null) { dpi = 600 }
+            val approxMb = doc.info.pages.sumOf { page ->
+                val pixelsWide = page.width.toDouble() * dpi / 72.0
+                val pixelsHigh = page.height.toDouble() * dpi / 72.0
+                pixelsWide * pixelsHigh * 4.0
+            } / (1024.0 * 1024.0)
+            Text(stringResource(R.string.tools_image_size_estimate, approxMb), color = c.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 2.dp))
+            if (approxMb >= 100.0) Text(stringResource(R.string.tools_image_size_warning), color = c.textSecondary, fontSize = 12.sp, modifier = Modifier.padding(start = 20.dp, bottom = 4.dp))
             if (formats[format].second == "jpg") {
                 Text(stringResource(R.string.tools_jpeg_quality), color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 2.dp))
                 ToolChoice(quality == 90, stringResource(R.string.tools_jpeg_quality_90), null) { quality = 90 }

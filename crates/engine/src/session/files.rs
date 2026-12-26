@@ -5,6 +5,32 @@ use super::{
 };
 
 impl Session {
+    /// Export detected page tables as CSV, leaving a blank row between tables.
+    pub fn export_tables_csv(&self, id: DocId) -> Result<Vec<u8>, EditError> {
+        let doc = self.get(id).ok_or(EditError::NoDocument)?;
+        let (pages, _) = doc.export_pages_checked(false, 0);
+        let mut out = String::new();
+        let mut wrote_table = false;
+        for page in &pages {
+            for table in pdfcraft_export::detected_tables(page) {
+                if wrote_table {
+                    out.push('\n');
+                }
+                wrote_table = true;
+                for row in table.rows {
+                    let mut cells = Vec::new();
+                    for cell in row {
+                        cells.push(csv_table_cell(&cell.text));
+                        cells.extend((1..cell.span.max(1)).map(|_| String::new()));
+                    }
+                    out.push_str(&cells.join(","));
+                    out.push('\n');
+                }
+            }
+        }
+        Ok(out.into_bytes())
+    }
+
     /// Export one page of the open document as a TIFF image at `dpi`.
     pub fn export_tiff_page(&self, id: DocId, page: usize, dpi: f64) -> Result<Vec<u8>, EditError> {
         let doc = self.get(id).ok_or(EditError::NoDocument)?;
@@ -420,4 +446,10 @@ impl Session {
         let doc = writable(doc)?;
         write_full(&doc, &opts).map(Arc::new).map_err(|e| EditError::Write(e.to_string()))
     }
+}
+
+fn csv_table_cell(value: &str) -> String {
+    let trimmed = value.trim_start();
+    let safe = if matches!(trimmed.chars().next(), Some('=' | '+' | '-' | '@')) { format!("'{value}") } else { value.to_string() };
+    format!("\"{}\"", safe.replace('"', "\"\""))
 }
