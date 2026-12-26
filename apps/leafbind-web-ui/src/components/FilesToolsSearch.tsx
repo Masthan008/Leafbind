@@ -84,7 +84,7 @@ export function ToolsView({ prefs, onLaunchTool }: { prefs: AppPreferences; onLa
     { id: 'crop', cat: ['Edit'], icon: Crop, title: 'Crop pages', desc: 'Trim margins or reset crop boxes', color: '#0369a1' },
     { id: 'edit', cat: ['Edit'], icon: FilePenLine, title: t(loc, 'common_tool_edit', 'Edit PDF'), desc: 'Add text and images, edit pages, flatten', color: '#be185d' },
     { id: 'compress', cat: ['Convert'], icon: Minimize2, title: 'Compress PDF', desc: 'Shrink PDF file size offline', color: '#0f766e' },
-    { id: 'export', cat: ['Convert'], icon: FileDown, title: 'Export PDF', desc: 'Word, Excel, PowerPoint, RTF, HTML, Markdown, images', color: '#c2410c' },
+    { id: 'export', cat: ['Convert'], icon: FileDown, title: 'Export PDF', desc: '15 formats: Word, RTF, Excel, PowerPoint, HTML, Markdown, TXT, JPEG, PNG, TIFF, CSV, TSV, XML, XFDF & FDF', color: '#c2410c' },
     { id: 'ocr', cat: ['Convert', 'Read'], icon: ScanText, title: 'Recognize text (OCR)', desc: 'Make scanned pages searchable using cached models', color: '#15803d' },
     { id: 'password', cat: ['Edit'], icon: Lock, title: 'Set password', desc: 'Protect or remove AES-256 PDF security', color: '#4338ca' }
   ];

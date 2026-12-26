@@ -46,6 +46,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -316,43 +317,76 @@ fun ProtectScreen(vm: AppViewModel, doc: OpenDocument) {
     }
 }
 
-/** Export PDF: Document (Word, RTF, Excel, PowerPoint) or Image (JPEG, PNG) of its pages. */
+/** Export PDF content as documents, page images, or fillable-form data. */
 @Composable
 fun ExportScreen(vm: AppViewModel, doc: OpenDocument) {
     val c = pdfColors
     var tab by remember { mutableStateOf(0) }
     // the image format used last time comes first chosen
-    var format by remember(tab) { mutableStateOf(if (tab == 1 && vm.lastImageFormat == "png") 1 else 0) }
+    var format by remember(tab) {
+        mutableStateOf(if (tab == 1) when (vm.lastImageFormat) { "png" -> 1; "tif" -> 2; else -> 0 } else 0)
+    }
+    var dpi by remember { mutableIntStateOf(200) }
+    var quality by remember { mutableIntStateOf(90) }
     val formats = if (tab == 0) {
         listOf(
             stringResource(R.string.tools_format_word) to "docx", stringResource(R.string.tools_format_rtf) to "rtf",
             stringResource(R.string.tools_format_excel) to "xlsx", stringResource(R.string.tools_format_powerpoint) to "pptx",
+            stringResource(R.string.tools_format_html) to "html", stringResource(R.string.tools_format_markdown) to "md",
+            stringResource(R.string.tools_format_text) to "txt",
+        )
+    } else if (tab == 1) {
+        listOf(
+            stringResource(R.string.tools_format_jpeg) to "jpg",
+            stringResource(R.string.tools_format_png) to "png",
+            stringResource(R.string.tools_format_tiff) to "tif",
         )
     } else {
-        listOf(stringResource(R.string.tools_format_jpeg) to "jpg", stringResource(R.string.tools_format_png) to "png")
+        listOf(
+            stringResource(R.string.tools_format_csv) to "csv",
+            stringResource(R.string.tools_format_xfdf) to "xfdf",
+            stringResource(R.string.tools_format_fdf) to "fdf",
+            stringResource(R.string.tools_format_xml) to "xml",
+            stringResource(R.string.tools_format_tsv) to "tsv",
+        )
     }
     ToolPage(stringResource(R.string.common_tool_export), { vm.toolScreen = null }, stringResource(R.string.tools_export_action), true, {
         val ext = formats[format].second
-        if (tab == 0) vm.exportDocument(doc, ext) else vm.exportImages(doc, ext)
+        when (tab) {
+            0 -> vm.exportDocument(doc, ext)
+            1 -> vm.exportImages(doc, ext, dpi, quality)
+            else -> vm.exportDocument(doc, ext)
+        }
     }) {
         // the tabs sit at the left, each underlined across its own label
         Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(1.dp).background(c.divider))
             Row {
-                listOf(R.string.tools_export_document, R.string.tools_export_image).forEachIndexed { i, label ->
+                listOf(R.string.tools_export_document, R.string.tools_export_image, R.string.tools_export_data).forEachIndexed { i, label ->
                     Column(Modifier.clickable { tab = i }.padding(horizontal = 8.dp).width(androidx.compose.foundation.layout.IntrinsicSize.Max)) {
                         Text(stringResource(label), color = if (tab == i) c.label else c.text, fontSize = 16.sp, modifier = Modifier.padding(vertical = 12.dp))
                         Box(Modifier.fillMaxWidth().height(2.dp).background(if (tab == i) c.label else Color.Transparent))
                     }
-                    if (i == 0) Spacer(Modifier.width(14.dp))
+                    if (i < 2) Spacer(Modifier.width(14.dp))
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
-        if (tab == 0 && doc.info.encrypted && !doc.info.allowsCopying) {
+        if (tab != 1 && doc.info.encrypted && !doc.info.allowsCopying) {
             Text(stringResource(R.string.tools_export_not_allowed), color = c.red, fontSize = 14.sp, modifier = Modifier.padding(20.dp))
         }
         formats.forEachIndexed { i, (label, _) -> ToolChoice(format == i, label, null) { format = i } }
+        if (tab == 1) {
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.tools_image_resolution), color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 2.dp))
+            ToolChoice(dpi == 200, stringResource(R.string.tools_image_dpi_200), null) { dpi = 200 }
+            ToolChoice(dpi == 300, stringResource(R.string.tools_image_dpi_300), null) { dpi = 300 }
+            if (formats[format].second == "jpg") {
+                Text(stringResource(R.string.tools_jpeg_quality), color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 2.dp))
+                ToolChoice(quality == 90, stringResource(R.string.tools_jpeg_quality_90), null) { quality = 90 }
+                ToolChoice(quality == 100, stringResource(R.string.tools_jpeg_quality_100), null) { quality = 100 }
+            }
+        }
     }
 }
 

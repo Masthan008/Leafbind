@@ -604,6 +604,14 @@ impl MobileSession {
         Ok(RenderedImage { width: out.width, height: out.height, rgba: out.rgba.to_vec() })
     }
 
+    /// Export page `page` (0-based) of document `doc` to TIFF at `dpi`.
+    pub fn export_tiff_page(&self, doc: u64, page: u32, dpi: f64) -> Result<Vec<u8>, MobileError> {
+        self.lock()
+            .session()
+            .export_tiff_page(DocId(doc), page as usize, dpi)
+            .map_err(|e| MobileError::Command(e.to_string()))
+    }
+
     /// Run tool `name` with JSON arguments (`""` = none) and return its JSON result: the tools and
     /// arguments of `pdfcraft-cli run` and MCP (pages are 1-based there).
     pub fn execute(&self, name: String, args_json: String) -> Result<String, MobileError> {

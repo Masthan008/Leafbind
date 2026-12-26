@@ -152,6 +152,8 @@ export function SettingsModal({
 export function ToolModal({
   tool,
   doc,
+  prefs,
+  onUpdatePrefs,
   onClose,
   onOpenBytes,
   onRefreshDoc,
@@ -159,6 +161,8 @@ export function ToolModal({
 }: {
   tool: string;
   doc: DocumentInfo | null;
+  prefs: AppPreferences;
+  onUpdatePrefs: (patch: Partial<AppPreferences>) => void;
   onClose: () => void;
   onOpenBytes: (name: string, bytes: Uint8Array) => Promise<void>;
   onRefreshDoc: () => Promise<void>;
@@ -168,12 +172,30 @@ export function ToolModal({
   const [status, setStatus] = useState('');
   const [textTitle, setTextTitle] = useState('Untitled');
   const [textBody, setTextBody] = useState('');
-  const [exportFmt, setExportFmt] = useState<'docx' | 'xlsx' | 'pptx' | 'rtf' | 'html' | 'md' | 'png' | 'jpeg' | 'tiff' | 'txt'>('docx');
+  const [exportTab, setExportTab] = useState<'document' | 'image' | 'data'>('document');
+  const [exportFmt, setExportFmt] = useState<string>('docx');
+  const [exportDpi, setExportDpi] = useState<200 | 300>(prefs.imageExportDpi);
+  const [exportQuality, setExportQuality] = useState<90 | 100>(prefs.imageExportQuality);
+  const [exportPagesText, setExportPagesText] = useState('1');
   const [password, setPassword] = useState('');
   const [cropMargin, setCropMargin] = useState(36);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [cameraOn, setCameraOn] = useState(false);
+
+  const parseExportPages = (raw: string, total: number): number[] => {
+    const trimmed = raw.trim().toLowerCase();
+    if (!trimmed || trimmed === 'all') return Array.from({ length: total }, (_, i) => i);
+    const out = new Set<number>();
+    for (const part of trimmed.split(',')) {
+      const m = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      if (!m) continue;
+      const a = Math.max(1, Math.min(total, Number(m[1])));
+      const b = m[2] ? Math.max(1, Math.min(total, Number(m[2]))) : a;
+      for (let p = Math.min(a, b); p <= Math.max(a, b); p++) out.add(p - 1);
+    }
+    return Array.from(out).sort((x, y) => x - y);
+  };
 
   useEffect(() => {
     return () => {
@@ -438,51 +460,181 @@ export function ToolModal({
           </div>
         )}
 
-        {tool === 'export' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <select className="field" value={exportFmt} onChange={(e) => setExportFmt(e.target.value as typeof exportFmt)}>
-              <option value="docx">Word (.docx)</option>
-              <option value="xlsx">Excel (.xlsx)</option>
-              <option value="pptx">PowerPoint (.pptx)</option>
-              <option value="rtf">RTF (.rtf)</option>
-              <option value="html">HTML (.html)</option>
-              <option value="md">Markdown (.md)</option>
-              <option value="txt">Plain Text (.txt)</option>
-              <option value="png">PNG (page 1, 200 DPI)</option>
-              <option value="jpeg">JPEG (page 1, 200 DPI)</option>
-              <option value="tiff">TIFF (page 1, 200 DPI)</option>
-            </select>
-            <button
-              className="btn primary"
-              disabled={busy}
-              onClick={async () => {
-                if (!requireDoc() || !doc) return;
-                setBusy(true);
-                try {
-                  const stem = doc.name.replace(/\.pdf$/i, '');
-                  if (exportFmt === 'txt') {
-                    const txt = await engine.exportText(doc.id);
-                    downloadBytes(`${stem}.txt`, new TextEncoder().encode(txt), 'text/plain;charset=utf-8');
-                  } else if (exportFmt === 'png' || exportFmt === 'jpeg' || exportFmt === 'tiff') {
-                    const bytes = await engine.exportImage(doc.id, 0, 200, exportFmt);
-                    downloadBytes(`${stem}-p1.${exportFmt}`, bytes, `image/${exportFmt}`);
-                  } else {
-                    const bytes = await engine.exportOffice(doc.id, exportFmt);
-                    downloadBytes(`${stem}.${exportFmt}`, bytes, 'application/octet-stream');
+        {tool === 'export' && (() => {
+          const docFormats = [
+            { ext: 'docx', label: 'Word (docx)' },
+            { ext: 'rtf', label: 'Rich Text Format (rtf)' },
+            { ext: 'xlsx', label: 'Excel (xlsx)' },
+            { ext: 'pptx', label: 'PowerPoint (pptx)' },
+            { ext: 'html', label: 'HTML (html)' },
+            { ext: 'md', label: 'Markdown (md)' },
+            { ext: 'txt', label: 'Plain text (txt)' }
+          ];
+          const imgFormats = [
+            { ext: 'jpg', label: 'JPEG (jpg)' },
+            { ext: 'png', label: 'PNG (png)' },
+            { ext: 'tif', label: 'TIFF (tif)' }
+          ];
+          const dataFormats = [
+            { ext: 'csv', label: 'Form data CSV (csv)' },
+            { ext: 'xfdf', label: 'XFDF (xfdf)' },
+            { ext: 'fdf', label: 'FDF (fdf)' },
+            { ext: 'xml', label: 'XML form data (xml)' },
+            { ext: 'tsv', label: 'Tab-delimited form data (tsv)' }
+          ];
+          const activeList = exportTab === 'document' ? docFormats : exportTab === 'image' ? imgFormats : dataFormats;
+          const copyBlocked = Boolean(doc && exportTab !== 'image' && doc.encrypted && !doc.allows_copying);
+          const selectedFmt = activeList.some((x) => x.ext === exportFmt) ? exportFmt : activeList[0].ext;
+
+          const mimeByExt: Record<string, string> = {
+            docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            rtf: 'application/rtf',
+            xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            html: 'text/html',
+            md: 'text/markdown',
+            txt: 'text/plain;charset=utf-8',
+            csv: 'text/csv;charset=utf-8',
+            xml: 'application/xml',
+            tsv: 'text/tab-separated-values;charset=utf-8',
+            xfdf: 'application/vnd.adobe.xfdf',
+            fdf: 'application/vnd.fdf',
+            jpg: 'image/jpeg',
+            png: 'image/png',
+            tif: 'image/tiff'
+          };
+
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="tabs-bar" style={{ marginTop: 0 }}>
+                <button
+                  className={`tab-btn ${exportTab === 'document' ? 'active' : ''}`}
+                  onClick={() => { setExportTab('document'); setExportFmt('docx'); }}
+                >
+                  Document
+                </button>
+                <button
+                  className={`tab-btn ${exportTab === 'image' ? 'active' : ''}`}
+                  onClick={() => { setExportTab('image'); setExportFmt(prefs.lastImageFormat); }}
+                >
+                  Image
+                </button>
+                <button
+                  className={`tab-btn ${exportTab === 'data' ? 'active' : ''}`}
+                  onClick={() => { setExportTab('data'); setExportFmt('csv'); }}
+                >
+                  Form data
+                </button>
+              </div>
+
+              {copyBlocked && (
+                <div style={{ fontSize: 13, color: 'var(--red)', padding: '4px 2px' }}>
+                  This document&apos;s security settings don&apos;t allow exporting its text or form data. Export images of its pages instead.
+                </div>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {activeList.map((f) => (
+                  <button
+                    key={f.ext}
+                    className="sheet-row"
+                    style={{ padding: '9px 8px' }}
+                    onClick={() => setExportFmt(f.ext)}
+                  >
+                    <span
+                      style={{
+                        width: 16,
+                        height: 16,
+                        borderRadius: '50%',
+                        border: `2px solid ${selectedFmt === f.ext ? 'var(--accent)' : 'var(--divider)'}`,
+                        background: selectedFmt === f.ext ? 'var(--accent)' : 'transparent',
+                        flexShrink: 0
+                      }}
+                    />
+                    <span style={{ fontSize: 14 }}>{f.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              {exportTab === 'image' && (
+                <>
+                  <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>Pages (e.g. <code>all</code> or <code>1, 3-5</code>)</div>
+                  <input
+                    className="field"
+                    value={exportPagesText}
+                    onChange={(e) => setExportPagesText(e.target.value)}
+                    placeholder="all or 1, 3-5"
+                  />
+                  <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>Image resolution</div>
+                  <div className="chip-row">
+                    <button className={`chip ${exportDpi === 200 ? 'active' : ''}`} onClick={() => setExportDpi(200)}>Standard · 200 DPI</button>
+                    <button className={`chip ${exportDpi === 300 ? 'active' : ''}`} onClick={() => setExportDpi(300)}>Print · 300 DPI</button>
+                  </div>
+                  {selectedFmt === 'jpg' && (
+                    <>
+                      <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>JPEG quality</div>
+                      <div className="chip-row">
+                        <button className={`chip ${exportQuality === 90 ? 'active' : ''}`} onClick={() => setExportQuality(90)}>High · 90%</button>
+                        <button className={`chip ${exportQuality === 100 ? 'active' : ''}`} onClick={() => setExportQuality(100)}>Maximum · 100%</button>
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
+
+              {status && <span className="pill">{status}</span>}
+
+              <button
+                className="btn primary"
+                disabled={busy || copyBlocked}
+                onClick={async () => {
+                  if (!requireDoc() || !doc) return;
+                  setBusy(true);
+                  try {
+                    const stem = doc.name.replace(/\.pdf$/i, '');
+                    if (exportTab === 'image') {
+                      const imgFmt = selectedFmt as 'jpg' | 'png' | 'tif';
+                      onUpdatePrefs({ lastImageFormat: imgFmt, imageExportDpi: exportDpi, imageExportQuality: exportQuality });
+                      const pages = parseExportPages(exportPagesText, doc.pages.length);
+                      if (pages.length === 0) {
+                        onToast(`Choose pages between 1 and ${doc.pages.length}.`);
+                        return;
+                      }
+                      for (let n = 0; n < pages.length; n++) {
+                        setStatus(`Exporting page ${n + 1} of ${pages.length}…`);
+                        const bytes = await engine.exportImage(doc.id, pages[n], exportDpi, imgFmt, exportQuality);
+                        downloadBytes(`${stem}_${pages[n] + 1}.${imgFmt}`, bytes, mimeByExt[imgFmt]);
+                      }
+                      onToast(`Exported ${pages.length} ${imgFmt.toUpperCase()} image(s)`);
+                    } else if (exportTab === 'data') {
+                      const dataFmt = selectedFmt as 'csv' | 'tsv' | 'xml' | 'xfdf' | 'fdf';
+                      const includeComments = dataFmt === 'xfdf' || dataFmt === 'fdf';
+                      const bytes = await engine.exportData(doc.id, dataFmt, includeComments, true);
+                      downloadBytes(`${stem}.${dataFmt}`, bytes, mimeByExt[dataFmt]);
+                      onToast(`Exported ${dataFmt.toUpperCase()}`);
+                    } else if (selectedFmt === 'txt') {
+                      const txt = await engine.exportText(doc.id);
+                      downloadBytes(`${stem}.txt`, new TextEncoder().encode(txt), mimeByExt.txt);
+                      onToast('Exported TXT');
+                    } else {
+                      const bytes = await engine.exportOffice(doc.id, selectedFmt as 'docx' | 'xlsx' | 'pptx' | 'rtf' | 'html' | 'md');
+                      downloadBytes(`${stem}.${selectedFmt}`, bytes, mimeByExt[selectedFmt]);
+                      onToast(`Exported ${selectedFmt.toUpperCase()}`);
+                    }
+                    onClose();
+                  } catch (e) {
+                    onToast(e instanceof Error ? e.message : 'Export failed');
+                  } finally {
+                    setStatus('');
+                    setBusy(false);
                   }
-                  onToast(`Exported ${exportFmt.toUpperCase()}`);
-                  onClose();
-                } catch (e) {
-                  onToast(e instanceof Error ? e.message : 'Export failed');
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              <Download size={16} /> Export
-            </button>
-          </div>
-        )}
+                }}
+              >
+                <Download size={16} /> Export
+              </button>
+            </div>
+          );
+        })()}
 
         {tool === 'ocr' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

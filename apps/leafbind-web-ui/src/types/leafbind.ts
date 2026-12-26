@@ -192,6 +192,9 @@ export interface AppPreferences {
   enableDocumentProperties: boolean;
   stylusScrollsWithFinger: boolean;
   shapeSnap: boolean;
+  lastImageFormat: 'jpg' | 'png' | 'tif';
+  imageExportDpi: 200 | 300;
+  imageExportQuality: 90 | 100;
   quickToolbar: QuickToolId[];
 }
 
@@ -210,5 +213,8 @@ export const DEFAULT_PREFS: AppPreferences = {
   enableDocumentProperties: true,
   stylusScrollsWithFinger: true,
   shapeSnap: true,
+  lastImageFormat: 'jpg',
+  imageExportDpi: 200,
+  imageExportQuality: 90,
   quickToolbar: ['edit', 'comment', 'highlight', 'draw', 'fill_sign', 'export', 'more']
 };

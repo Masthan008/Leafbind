@@ -2222,16 +2222,29 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
     }
 
-    /** Export [doc] as a Word, RTF, Excel or PowerPoint document. */
+    /** Export [doc] as an office document, HTML, Markdown, plain text, or form data. */
     fun exportDocument(doc: OpenDocument, ext: String) = job(text(R.string.msg_busy_exporting_to, ext.uppercase())) { eng ->
         val out = tempFile(ext)
-        eng.tool("doc_export_office", mapOf("doc" to doc.id, "path" to out.absolutePath))
+        when (ext) {
+            "txt" -> eng.tool("doc_export_text", mapOf("doc" to doc.id, "path" to out.absolutePath))
+            "csv", "xml", "tsv" -> eng.tool("doc_export_data", mapOf("doc" to doc.id, "path" to out.absolutePath, "what" to "fields"))
+            "xfdf", "fdf" -> eng.tool("doc_export_data", mapOf("doc" to doc.id, "path" to out.absolutePath, "what" to "all"))
+            else -> eng.tool("doc_export_office", mapOf("doc" to doc.id, "path" to out.absolutePath))
+        }
         toolScreen = null
         val mime = when (ext) {
             "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             "rtf" -> "application/rtf"
             "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             "pptx" -> "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+            "html" -> "text/html"
+            "md" -> "text/markdown"
+            "txt" -> "text/plain"
+            "csv" -> "text/csv"
+            "xml" -> "application/xml"
+            "tsv" -> "text/tab-separated-values"
+            "xfdf" -> "application/vnd.adobe.xfdf"
+            "fdf" -> "application/vnd.fdf"
             else -> "text/html"
         }
         deliver(out, "${doc.title}.$ext", mime)
@@ -2240,36 +2253,49 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** Every page of [doc] as an image (200 dpi) in Pictures/PdfCraft. */
     /** Export to images: the format chosen, while its pages are being picked in the page grid. */
     var imageExport by mutableStateOf<String?>(null)
+    var imageExportDpi by mutableStateOf(200)
+    var imageExportQuality by mutableStateOf(90)
 
     /** The image format last exported to, offered first next time (as the reference remembers it). */
     val lastImageFormat: String get() = appPrefs.getString("imageFormat", "jpg") ?: "jpg"
 
     /** Export to images: remember the format, then pick the pages in the page grid (Save or Share there). */
-    fun exportImages(doc: OpenDocument, ext: String) {
+    fun exportImages(doc: OpenDocument, ext: String, dpi: Int = 200, quality: Int = 90) {
         appPrefs.edit().putString("imageFormat", ext).apply()
         toolScreen = null
         imageExport = ext
+        imageExportDpi = dpi
+        imageExportQuality = quality
         organizing = true
         doc.controller.pagesOpen = true
     }
 
     /** Pictures of [pages] (0-based) at 200 dpi, saved to Pictures/PdfCraft or handed to the share sheet. */
     fun writeImages(doc: OpenDocument, ext: String, pages: List<Int>, share: Boolean) = job(text(R.string.msg_busy_exporting_images)) { eng ->
-        val mime = if (ext == "png") "image/png" else "image/jpeg"
+        val mime = when (ext) {
+            "png" -> "image/png"
+            "tif" -> "image/tiff"
+            else -> "image/jpeg"
+        }
         val made = mutableListOf<Pair<File, String>>()
         for ((n, i) in pages.withIndex()) {
             busy = text(R.string.msg_busy_exporting_page, n + 1, pages.size)
-            val img = withContext(eng.renders) { eng.session.renderPage(doc.id, i.toUInt(), 200f / 72f, null) }
             val out = tempFile(ext)
-            withContext(Dispatchers.IO) {
-                val bmp = img.toBitmap()
-                // JPEG has no transparency: put the page on white
-                val flat = if (ext == "png") bmp else android.graphics.Bitmap.createBitmap(bmp.width, bmp.height, android.graphics.Bitmap.Config.ARGB_8888).also {
-                    val c = android.graphics.Canvas(it)
-                    c.drawColor(android.graphics.Color.WHITE)
-                    c.drawBitmap(bmp, 0f, 0f, null)
+            if (ext == "tif") {
+                val bytes = withContext(eng.commands) { eng.session.exportTiffPage(doc.id, i.toUInt(), imageExportDpi.toDouble()) }
+                withContext(Dispatchers.IO) { out.writeBytes(bytes) }
+            } else {
+                val img = withContext(eng.renders) { eng.session.renderPage(doc.id, i.toUInt(), imageExportDpi.toFloat() / 72f, null) }
+                withContext(Dispatchers.IO) {
+                    val bmp = img.toBitmap()
+                    // JPEG has no transparency: put the page on white
+                    val flat = if (ext == "png") bmp else android.graphics.Bitmap.createBitmap(bmp.width, bmp.height, android.graphics.Bitmap.Config.ARGB_8888).also {
+                        val c = android.graphics.Canvas(it)
+                        c.drawColor(android.graphics.Color.WHITE)
+                        c.drawBitmap(bmp, 0f, 0f, null)
+                    }
+                    out.outputStream().use { flat.compress(if (ext == "png") android.graphics.Bitmap.CompressFormat.PNG else android.graphics.Bitmap.CompressFormat.JPEG, imageExportQuality, it) }
                 }
-                out.outputStream().use { flat.compress(if (ext == "png") android.graphics.Bitmap.CompressFormat.PNG else android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
             }
             made += out to "${doc.title}_${i + 1}.$ext"
         }

@@ -181,8 +181,11 @@ class LeafbindEngineClient {
   compress(doc: number): Promise<Uint8Array> {
     return this.call('compress', doc);
   }
-  exportImage(doc: number, page: number, dpi: number, format: 'png' | 'jpeg' | 'tiff'): Promise<Uint8Array> {
-    return this.call('export_image', doc, page, dpi, format);
+  exportImage(doc: number, page: number, dpi: number, format: 'png' | 'jpg' | 'jpeg' | 'tif' | 'tiff', quality = 90): Promise<Uint8Array> {
+    return this.call('export_image', doc, page, dpi, format, quality);
+  }
+  exportData(doc: number, format: 'csv' | 'tsv' | 'xml' | 'xfdf' | 'fdf', comments: boolean, fields: boolean): Promise<Uint8Array> {
+    return this.call('export_data', doc, format, comments, fields);
   }
   exportText(doc: number): Promise<string> {
     return this.call('export_text', doc);

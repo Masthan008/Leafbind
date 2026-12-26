@@ -285,6 +285,7 @@
     <string name="tools_export_document">Document</string>
     <!-- Tab: export each page as a picture -->
     <string name="tools_export_image">Image</string>
+    <string name="tools_export_data">Form data</string>
     <string name="tools_export_not_allowed">This document\'s security settings don\'t allow exporting its text. Export images of its pages instead.</string>
     <!-- File formats: product and format names, usually left as they are -->
     <string name="tools_format_word">Word (docx)</string>
@@ -293,6 +294,21 @@
     <string name="tools_format_powerpoint">PowerPoint (pptx)</string>
     <string name="tools_format_jpeg">JPEG (jpeg)</string>
     <string name="tools_format_png">PNG (png)</string>
+    <string name="tools_format_tiff">TIFF (tif)</string>
+    <string name="tools_format_html">HTML (html)</string>
+    <string name="tools_format_markdown">Markdown (md)</string>
+    <string name="tools_format_text">Plain text (txt)</string>
+    <string name="tools_format_csv">Form data CSV (csv)</string>
+    <string name="tools_format_xfdf">XFDF (xfdf)</string>
+    <string name="tools_format_fdf">FDF (fdf)</string>
+    <string name="tools_format_xml">XML form data (xml)</string>
+    <string name="tools_format_tsv">Tab-delimited form data (tsv)</string>
+    <string name="tools_image_resolution">Image resolution</string>
+    <string name="tools_image_dpi_200">Standard · 200 DPI</string>
+    <string name="tools_image_dpi_300">Print · 300 DPI</string>
+    <string name="tools_jpeg_quality">JPEG quality</string>
+    <string name="tools_jpeg_quality_90">High · 90%</string>
+    <string name="tools_jpeg_quality_100">Maximum · 100%</string>
 
     <!-- Tool screens: Create PDF -->
     <string name="tools_create_title">Choose files to make a PDF</string>

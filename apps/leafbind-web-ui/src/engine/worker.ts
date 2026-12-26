@@ -57,7 +57,8 @@ interface WasmSession {
   combine_pdfs: (sourcesJson: string) => Uint8Array;
   extract_pages: (doc: bigint, pages: Uint32Array) => Uint8Array;
   compress: (doc: bigint) => Uint8Array;
-  export_image: (doc: bigint, page: number, dpi: number, format: string) => Uint8Array;
+  export_image: (doc: bigint, page: number, dpi: number, format: string, quality: number) => Uint8Array;
+  export_data: (doc: bigint, format: string, comments: boolean, fields: boolean) => Uint8Array;
   export_text: (doc: bigint) => string;
   export_office: (doc: bigint, format: string) => Uint8Array;
   apply_action: (doc: bigint, actionJson: string) => string;
@@ -217,7 +218,10 @@ self.onmessage = async (ev: MessageEvent<{ id: number; method: string; args: unk
         result = ses.compress(BigInt(args[0] as number));
         break;
       case 'export_image':
-        result = ses.export_image(BigInt(args[0] as number), args[1] as number, args[2] as number, args[3] as string);
+        result = ses.export_image(BigInt(args[0] as number), args[1] as number, args[2] as number, args[3] as string, args[4] as number);
+        break;
+      case 'export_data':
+        result = ses.export_data(BigInt(args[0] as number), args[1] as string, args[2] as boolean, args[3] as boolean);
         break;
       case 'export_text':
         result = ses.export_text(BigInt(args[0] as number));

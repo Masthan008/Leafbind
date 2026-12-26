@@ -5,6 +5,14 @@ use super::{
 };
 
 impl Session {
+    /// Export one page of the open document as a TIFF image at `dpi`.
+    pub fn export_tiff_page(&self, id: DocId, page: usize, dpi: f64) -> Result<Vec<u8>, EditError> {
+        let doc = self.get(id).ok_or(EditError::NoDocument)?;
+        crate::export::Exporter::new(doc)
+            .image(page, dpi, crate::export::ImageFormat::Tiff)
+            .map_err(EditError::Write)
+    }
+
     /// The page count of another PDF (Replace Pages, Insert Pages dialogs).
     pub fn page_count_of(&self, name: &str, bytes: &Arc<Vec<u8>>) -> Result<usize, EditError> {
         Ok(pdfcraft_organize::page_count(&open_source(name, bytes)?)?)

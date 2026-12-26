@@ -393,6 +393,8 @@ export function App() {
         <ToolModal
           tool={activeTool}
           doc={activeDoc}
+          prefs={prefs}
+          onUpdatePrefs={(p) => void updatePrefs(p)}
           onClose={() => setActiveTool(null)}
           onOpenBytes={async (name, bytes) => {
             await openPdfBytes(name, bytes, undefined, 'saved', 'Created in Leafbind');

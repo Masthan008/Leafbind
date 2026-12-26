@@ -740,14 +740,20 @@ impl LeafbindWebSession {
         Ok(bytes.as_ref().clone())
     }
 
-    pub fn export_image(&self, doc: u64, page: u32, dpi: f64, format: &str) -> Result<Vec<u8>, JsValue> {
+    pub fn export_image(&self, doc: u64, page: u32, dpi: f64, format: &str, quality: u8) -> Result<Vec<u8>, JsValue> {
         let d = self.get_doc(doc)?;
         let fmt = match format.to_ascii_lowercase().as_str() {
-            "jpeg" | "jpg" => ImageFormat::Jpeg,
+            "jpeg" | "jpg" => ImageFormat::Jpeg { quality: quality.clamp(1, 100) },
             "tiff" | "tif" => ImageFormat::Tiff,
             _ => ImageFormat::Png,
         };
         Exporter::new(d).image(page as usize, dpi, fmt).map_err(js_err)
+    }
+
+    pub fn export_data(&self, doc: u64, format: &str, comments: bool, fields: bool) -> Result<Vec<u8>, JsValue> {
+        let fmt = pdfcraft_engine::DataFormat::from_extension(format)
+            .ok_or_else(|| js_err(format!("unsupported data export format: {format}")))?;
+        self.session.export_data(DocId(doc), fmt, comments, fields).map_err(|e| js_err(e.to_string()))
     }
 
     pub fn export_text(&self, doc: u64) -> Result<String, JsValue> {
