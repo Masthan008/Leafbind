@@ -1089,7 +1089,7 @@ impl LeafbindWebSession {
                 changes: Changes::AnyExceptExtract,
                 copy: b("copy", true),
                 accessibility: true,
-                algorithm: pdfcraft_cos::Algorithm::Aes256,
+                algorithm: pdfcraft_engine::Algorithm::Aes256,
                 encrypt_metadata: true,
             })),
             other => Err(js_err(format!("unsupported action: {other}"))),
